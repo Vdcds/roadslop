@@ -1,7 +1,7 @@
 import { cameras, stations, useGame } from "../store/game";
 import { latestImpact, resetVehicle, shiftGear } from "../game/simulation";
 import { analog } from "./state";
-import {readGamepad,usbPad,type PadState} from "./redgear";
+import { readGamepad, usbPad, type PadState } from "./redgear";
 import { controllerMenu } from "./controllerMenu";
 
 export function steerAxis(value: number) {
@@ -13,7 +13,10 @@ function trigger(value: number) {
   return Math.min(1, Math.max(0, (value - 0.035) / 0.965));
 }
 
-export const controllerStatus:{pad:PadState|null;blocked:boolean}={pad:null,blocked:false};
+export const controllerStatus: { pad: PadState | null; blocked: boolean } = {
+  pad: null,
+  blocked: false,
+};
 
 export function createController() {
   let previous = 0;
@@ -28,18 +31,24 @@ export function createController() {
     analog.steer = analog.throttle = analog.brake = 0;
     analog.fire = analog.rev = analog.boost = false;
     let pad: Gamepad | null | undefined;
-    if(!usbPad && performance.now()>=retryAt){
+    if (!usbPad && performance.now() >= retryAt) {
       try {
-        const pads=Array.from(navigator.getGamepads?.()??[]).filter((p):p is Gamepad=>!!p && p.connected!==false && p.buttons.length>0);
-        pad=pads.find(p=>/redgear|2563.*0580/i.test(p.id)) ?? pads.find(p=>p.mapping==="standard") ?? pads[0];
-        controllerStatus.blocked=!navigator.getGamepads;
+        const pads = Array.from(navigator.getGamepads?.() ?? []).filter(
+          (p): p is Gamepad =>
+            !!p && p.connected !== false && p.buttons.length > 0,
+        );
+        pad =
+          pads.find((p) => /redgear|2563.*0580/i.test(p.id)) ??
+          pads.find((p) => p.mapping === "standard") ??
+          pads[0];
+        controllerStatus.blocked = !navigator.getGamepads;
       } catch {
-        controllerStatus.blocked=true;
-        retryAt=performance.now()+1000;
+        controllerStatus.blocked = true;
+        retryAt = performance.now() + 1000;
       }
     }
     const state = usbPad ?? (pad ? readGamepad(pad) : null);
-    controllerStatus.pad=state;
+    controllerStatus.pad = state;
     if (!state) {
       if (connected) {
         if (game.controller && game.phase === "driving") game.pause();
@@ -49,14 +58,15 @@ export function createController() {
       previous = previousDirection = 0;
       return;
     }
-    const {buttons,x,y}=state;
+    const { buttons, x, y } = state;
     if (!document.hasFocus() || !game.loaded) {
-      previous=0;
+      previous = 0;
       return;
     }
     const tapped = buttons & ~previous;
     previous = buttons;
-    const gas=trigger(state.gas),brake=trigger(state.brake);
+    const gas = trigger(state.gas),
+      brake = trigger(state.brake);
     if (
       !connected ||
       (!game.controller &&
@@ -65,6 +75,11 @@ export function createController() {
       useGame.setState({ controller: true });
     connected = true;
     const pressed = (i: number) => !!(tapped & (1 << i));
+    // A button test should never change a setting or move the car.
+    if (document.querySelector(".controller-check")) {
+      if (pressed(1) || pressed(9)) controllerMenu(0, false, true, false);
+      return;
+    }
     if (!(buttons & 1)) suppressBoost = false;
     if (game.phase !== "driving") {
       const dpad = [12, 13, 14, 15].find((i) => buttons & (1 << i));

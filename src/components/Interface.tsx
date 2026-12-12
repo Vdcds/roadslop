@@ -15,6 +15,7 @@ import { restartDrive, resetVehicle, shiftGear } from "../game/simulation";
 import { zoneAt } from "../environment/zones";
 import { WindshieldRain } from "./WindshieldRain";
 import { medals, sectorLength } from "../game/tour";
+import { ControllerCheck } from "./ControllerCheck";
 import { Fullscreen } from "./Fullscreen";
 import { Icon } from "./Icons";
 import { Soundtrack } from "./Soundtrack";
@@ -615,6 +616,7 @@ export function Interface() {
             <Icon name="close" />
           </button>
           <h2>Driving guide</h2>
+          <ControllerCheck />
           <p>
             W / ↑ Accelerate　 S / ↓ Brake
             <br />A D / ← → Steer　 Shift + gas Boost

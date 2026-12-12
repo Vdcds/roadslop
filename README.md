@@ -21,6 +21,8 @@ Connect a standard gamepad, focus the game and press a button. Use the D-pad or 
 
 Steer with the left stick. RT accelerates, LT brakes, A boosts, B revs, X fires and Y changes the camera. LB/RB shift down/up in Manual. Click the right stick to reset. The D-pad switches stations with left/right and toggles music with down. Unplugging the active controller pauses the drive. Settings lets you disable impact vibration on supported controllers.
 
+Open **Controls** to check for live stick and button input. For a Redgear USB controller (2563:0580), press a button first. If the browser does not see it, click **Connect Redgear USB** in Chrome and select the receiver. The USB option is available on HTTPS or localhost in browsers with WebHID support. Close the guide to drive.
+
 Click the fullscreen icon in the top bar or pause menu, or press **Alt + Enter**. The button appears when the browser allows fullscreen. Some browsers require a click or a keypress to allow sound or fullscreen after a controller-only start.
 
 ## Pulse rings
