@@ -1,11 +1,22 @@
 export type YouTubeSource = { url: string } & (
   | { kind: "video"; videoId: string }
-  | { kind: "playlist"; listId: string; videoId: string | null; index: number | null }
+  | {
+      kind: "playlist";
+      listId: string;
+      videoId: string | null;
+      index: number | null;
+    }
 );
 
 const youtubeHosts = new Set([
-  "youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com",
-  "youtu.be", "www.youtu.be", "www.youtube-nocookie.com", "youtube-nocookie.com",
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtu.be",
+  "www.youtu.be",
+  "www.youtube-nocookie.com",
+  "youtube-nocookie.com",
 ]);
 const videoIdPattern = /^[\w-]{11}$/;
 const listIdPattern = /^[\w-]{2,160}$/;
@@ -21,8 +32,11 @@ export function parseYouTubeSource(value: string): YouTubeSource | null {
   if (
     !youtubeHosts.has(link.hostname) ||
     (link.protocol !== "https:" && link.protocol !== "http:") ||
-    link.username || link.password || link.port
-  ) return null;
+    link.username ||
+    link.password ||
+    link.port
+  )
+    return null;
 
   const path = link.pathname.replace(/\/$/, "");
   let videoId: string | null;
@@ -41,13 +55,18 @@ export function parseYouTubeSource(value: string): YouTubeSource | null {
   const listId = link.searchParams.get("list");
   if (listId !== null && !listIdPattern.test(listId)) return null;
 
-  const canonical = new URL(videoId ? "/watch" : "/playlist", "https://www.youtube.com");
+  const canonical = new URL(
+    videoId ? "/watch" : "/playlist",
+    "https://www.youtube.com",
+  );
   if (videoId) canonical.searchParams.set("v", videoId);
-  if (!listId) return videoId ? { kind: "video", videoId, url: canonical.href } : null;
+  if (!listId)
+    return videoId ? { kind: "video", videoId, url: canonical.href } : null;
 
   canonical.searchParams.set("list", listId);
   const position = Number(link.searchParams.get("index"));
-  const index = Number.isSafeInteger(position) && position > 0 ? position : null;
+  const index =
+    Number.isSafeInteger(position) && position > 0 ? position : null;
   if (index !== null) canonical.searchParams.set("index", String(index));
   return { kind: "playlist", listId, videoId, index, url: canonical.href };
 }
@@ -63,14 +82,19 @@ export function youtubeEmbedUrl(source: YouTubeSource, origin: string) {
   if (source.kind === "playlist") {
     url.searchParams.set("listType", "playlist");
     url.searchParams.set("list", source.listId);
-    if (source.index !== null) url.searchParams.set("index", String(source.index - 1));
+    if (source.index !== null)
+      url.searchParams.set("index", String(source.index - 1));
   }
   return url.href;
 }
 
 type PlayerEvent = { target: YouTubePlayer };
 
-type YouTubePlayer = {
+export type YouTubePlayer = {
+  nextVideo(): void;
+  previousVideo(): void;
+  seekTo(time: number, allowSeekAhead: boolean): void;
+  getVideoData?(): { title?: string };
   destroy(): void;
   getPlayerState(): number;
   pauseVideo(): void;
@@ -79,13 +103,17 @@ type YouTubePlayer = {
 };
 
 type YouTubeApi = {
-  Player: new (frame: HTMLIFrameElement, options: {
-    events: {
-      onReady(event: PlayerEvent): void;
-      onError(event: PlayerEvent & { data: number }): void;
-      onStateChange(event: PlayerEvent & { data: number }): void;
-    };
-  }) => YouTubePlayer;
+  Player: new (
+    frame: HTMLIFrameElement,
+    options: {
+      events: {
+        onAutoplayBlocked(): void;
+        onReady(event: PlayerEvent): void;
+        onError(event: PlayerEvent & { data: number }): void;
+        onStateChange(event: PlayerEvent & { data: number }): void;
+      };
+    },
+  ) => YouTubePlayer;
 };
 
 declare global {

@@ -1,4 +1,10 @@
 const paths = {
+  play: "M6 4l13 8-13 8Z",
+  skip: "M5 5l11 7-11 7ZM19 5v14",
+  previous: "M19 5 8 12l11 7ZM5 5v14",
+  files:
+    "M9 17V5l11-2v12M9 17a3 3 0 1 1-6 0 3 3 0 1 1 6 0M20 15a3 3 0 1 1-6 0 3 3 0 1 1 6 0",
+
   expand: "M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5",
   shrink: "M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4",
   pad: "M8 6h8c3 0 4 2 5 7l1 4c.5 3-2 4-4 2l-3-3H9l-3 3c-2 2-4.5 1-4-2l1-4c1-5 2-7 5-7ZM6 11h4m-2-2v4m7-1h.2m2-2h.2",

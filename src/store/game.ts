@@ -40,6 +40,7 @@ type Settings = {
   musicVolume: number;
   environmentVolume: number;
   music: boolean;
+  fm: boolean;
   youtubeSource: YouTubeSource | null;
   autoWeather: boolean;
   adaptiveGraphics: boolean;
@@ -53,6 +54,10 @@ type Settings = {
 
 type GameState = Settings & {
   phase: "ready" | "driving" | "paused";
+  files: File[];
+  localTrack: File | null;
+  trackTitle: string;
+  radioStatus: string;
   loaded: boolean;
   controller: boolean;
   speed: number;
@@ -82,6 +87,7 @@ const defaults: Settings = {
   musicVolume: 0.48,
   environmentVolume: 0.35,
   music: true,
+  fm: true,
   youtubeSource: null,
   autoWeather: false,
   adaptiveGraphics: true,
@@ -127,6 +133,10 @@ function readSettings() {
 export const useGame = create<GameState>((set, get) => ({
   ...readSettings(),
   phase: "ready",
+  files: [],
+  localTrack: null,
+  trackTitle: "",
+  radioStatus: "",
   loaded: false,
   controller: false,
   speed: 0,

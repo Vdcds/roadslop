@@ -208,7 +208,8 @@ export function createRadio(
       next = ctx.currentTime + 0.05;
     }
     if (
-      game.phase !== "driving" ||
+      game.phase === "paused" ||
+      game.localTrack ||
       !game.music ||
       game.youtubeSource ||
       !game.musicVolume

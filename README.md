@@ -13,13 +13,13 @@ npm run dev -- --port 3000
 
 Open the local URL printed by Vite. Click **Start driving** to enable audio. **Just cruise** engages a gentle automatic throttle and maintains a relaxed cruising speed, slowing for traffic ahead in your lane. Choose GT for softer steering or RS for quicker responses, stronger brakes and more power. Paint, trim, transmission, difficulty, graphics, audio settings and your best split are saved locally.
 
-W / Up accelerates, S / Down brakes, A D / Left Right steers, F revs, Shift with throttle boosts, C switches cameras, R resets the car, M toggles music, N changes stations, and Esc pauses. In Manual transmission, **9 upshifts** and **0 downshifts** through gears 1–6. You can choose Automatic or Manual before starting or in pause settings. Low gears limit speed and unsafe downshifts are refused until you slow down. Touch controls include gas, brake, steering, boost and manual gears.
+W / Up accelerates, S / Down brakes, A D / Left Right steers, F revs, Shift with throttle boosts, C switches cameras, R resets the car, M toggles music, N skips ahead, Shift + N goes back, and Esc pauses. In Manual transmission, **9 upshifts** and **0 downshifts** through gears 1–6. You can choose Automatic or Manual before starting or in pause settings. Low gears limit speed and unsafe downshifts are refused until you slow down. Touch controls include gas, brake, steering, boost and manual gears.
 
 ## Controller and fullscreen
 
 Connect a standard gamepad, focus the game and press a button. Use the D-pad or left stick to move through the menu, A to select and B to go back. In settings use up/down to move and left/right to adjust. Start begins a drive or toggles pause.
 
-Steer with the left stick. RT accelerates, LT brakes, A boosts, B revs, X fires and Y changes the camera. LB/RB shift down/up in Manual. Click the right stick to reset. The D-pad switches stations with left/right and toggles music with down. Unplugging the active controller pauses the drive. Settings lets you disable impact vibration on supported controllers.
+Steer with the left stick. RT accelerates, LT brakes, A boosts, B revs, X fires and Y changes the camera. LB/RB shift down/up in Manual. Click the right stick to reset. The D-pad changes tracks or stations with left/right and toggles music with down. Unplugging the active controller pauses the drive. Settings lets you disable impact vibration on supported controllers.
 
 Open **Controls** to check for live stick and button input. For a Redgear USB controller (2563:0580), press a button first. If the browser does not see it, click **Connect Redgear USB** in Chrome and select the receiver. The USB option is available on HTTPS or localhost in browsers with WebHID support. Close the guide to drive.
 
@@ -39,7 +39,11 @@ A clean pass within 4.3 m of the other lane centre gives 100 points. Below 3.05 
 
 Pause to change weather, camera, drive mode, graphics, traffic, difficulty and each audio channel. Weather blends gradually. Automatic weather advances every three minutes of driving. The camera cycle includes an optional exterior Cinematic view. Low graphics is the default, with dynamic shadows disabled, a shorter scenery range, fewer plants and lower render resolution. Adaptive graphics adjusts render resolution according to frame time, and can be disabled in settings. Medium and High remain available.
 
-Open **Soundtrack**, paste a YouTube video, playlist, or Mix link, and choose **Add**. Press Play in the YouTube player. Added links stay in this browser. The built-in stations are Sunset Run (synthwave), Night Signal (downtempo) and Evening frequencies (ambient). The stereo arrangements are scheduled locally using the Web Audio clock. Links that YouTube restricts in embeds can still be opened on YouTube from the player.
+Open **Soundtrack** or click the dashboard track title to tune Afterglow Radio. Use **M** to play or pause, **N** for next and **Shift + N** for previous. The radio pauses with the drive.
+
+- **FM** includes Sunset Run (synthwave), Night Signal (downtempo) and Evening Frequencies (ambient). The game synthesizes these stations locally.
+- **My music** plays audio files from your device in order. Files stay on the device and the queue lasts until you reload. The FM filter adds a narrower frequency range, compression and a short burst of tuning noise to station and file playback. Toggle it in the radio panel.
+- **YouTube** saves videos, playlists and Mixes in this browser. Paste a link and choose **Save & play**. Allow pop-ups and keep the separate YouTube window visible next to the game. Press Play there if autoplay is blocked. The dashboard controls playback and volume. YouTube audio stays unfiltered. Some Mixes and videos restrict embedded playback. Use **Play single video** when available or **Open on YouTube**.
 
 ## World and vehicle
 
@@ -65,6 +69,7 @@ Browser suites use installed Chrome or the Playwright Chromium headless shell on
 
 - `npm run test:controller` checks menu navigation, driving, disconnect and reconnect with a simulated standard gamepad and toggles native fullscreen in Chrome.
 - `npm run test:pulses` checks firing with keyboard, mouse, emulated touch and a simulated gamepad, plus scoring, mobile layout and the saved cannon setting.
+- `npm run test:radio` checks the radio controls, FM response, local audio and saved presets with a simulated YouTube service. Run `LIVE_YOUTUBE=1 npm run test:radio` to check a live YouTube embed and play/pause controls.
 - `npm run test:tour` checks trim and finish, music switching, boost, a timed split and saved preferences against the dev server on port 5173.
 
 - `npm test` checks acceleration, steering, revving, braking, pause, sustained Cruise driving and collision behavior.

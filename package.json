@@ -13,7 +13,8 @@
     "test:driving": "node scripts/check-driving.mjs",
     "test:tour": "node scripts/check-tour.mjs",
     "test:pulses": "node scripts/check-pulses.mjs",
-    "test:controller": "node scripts/check-controller.mjs"
+    "test:controller": "node scripts/check-controller.mjs",
+    "test:radio": "node scripts/check-radio.mjs"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",

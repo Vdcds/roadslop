@@ -1,4 +1,5 @@
-import { cameras, stations, useGame } from "../store/game";
+import { tune, toggleMusic } from "../audio/receiver";
+import { cameras, useGame } from "../store/game";
 import { latestImpact, resetVehicle, shiftGear } from "../game/simulation";
 import { analog } from "./state";
 import { readGamepad, usbPad, type PadState } from "./redgear";
@@ -130,19 +131,8 @@ export function createController() {
       });
     if (pressed(4)) shiftGear(-1);
     if (pressed(5)) shiftGear(1);
-    if (pressed(14) || pressed(15))
-      game.set({
-        station:
-          stations[
-            (stations.indexOf(game.station) +
-              (pressed(15) ? 1 : -1) +
-              stations.length) %
-              stations.length
-          ],
-        music: true,
-        youtubeSource: null,
-      });
-    if (pressed(13)) game.set({ music: !game.music });
+    if (pressed(14) || pressed(15)) tune(pressed(15) ? 1 : -1);
+    if (pressed(13)) toggleMusic();
     if (impact !== latestImpact) {
       impact = latestImpact;
       if (

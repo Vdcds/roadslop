@@ -1,4 +1,5 @@
-import { cameras, stations, useGame } from "../store/game";
+import { playerFocused, tune, toggleMusic } from "../audio/receiver";
+import { cameras, useGame } from "../store/game";
 import { resetVehicle, shiftGear } from "../game/simulation";
 import { input, clearInput, pointer, tapFire } from "./state";
 export { input, clearInput } from "./state";
@@ -54,14 +55,8 @@ export function installControls() {
       game.set({
         camera: cameras[(cameras.indexOf(game.camera) + 1) % cameras.length],
       });
-    if (event.code === "KeyM") game.set({ music: !game.music });
-    if (event.code === "KeyN")
-      game.set({
-        station:
-          stations[(stations.indexOf(game.station) + 1) % stations.length],
-        music: true,
-        youtubeSource: null,
-      });
+    if (event.code === "KeyM") toggleMusic();
+    if (event.code === "KeyN") tune(event.shiftKey ? -1 : 1);
     if (event.code === "KeyR" && game.phase === "driving") resetVehicle();
     if (event.code === "Digit9" || event.code === "Numpad9") shiftGear(1);
     if (event.code === "Digit0" || event.code === "Numpad0") shiftGear(-1);
@@ -91,8 +86,7 @@ export function installControls() {
     release();
     window.clearTimeout(blurTimer);
     blurTimer = window.setTimeout(() => {
-      if (document.activeElement?.matches("iframe[data-soundtrack-player]"))
-        return;
+      if (document.hasFocus() || playerFocused()) return;
       const game = useGame.getState();
       if (game.phase === "driving") game.pause();
     }, 0);

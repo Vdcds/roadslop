@@ -18,7 +18,7 @@ import { medals, sectorLength } from "../game/tour";
 import { ControllerCheck } from "./ControllerCheck";
 import { Fullscreen } from "./Fullscreen";
 import { Icon } from "./Icons";
-import { Soundtrack } from "./Soundtrack";
+import { Soundtrack, RadioHUD } from "./Soundtrack";
 
 const modes: DriveMode[] = ["Endless Drive", "Cruise Mode", "Challenge Mode"];
 const difficulties: Difficulty[] = ["Scenic", "Balanced", "Rush Hour"];
@@ -286,7 +286,7 @@ function WeatherSwitch() {
     </button>
   );
 }
-function Instruments() {
+function Instruments({ openRadio }: { openRadio: () => void }) {
   const game = useGame();
   const { tour } = game;
   const target = medals.find((tier) => tier.time >= tour.seconds);
@@ -332,24 +332,7 @@ function Instruments() {
           <strong>
             {game.distance.toFixed(2)} <small>km</small>
           </strong>
-          <button
-            className="music"
-            onClick={() => game.set({ music: !game.music })}
-          >
-            <span className={game.music ? "equalizer playing" : "equalizer"}>
-              <i />
-              <i />
-              <i />
-              <i />
-              <i />
-            </span>
-            {game.music
-              ? game.youtubeSource
-                ? "YouTube soundtrack"
-                : game.station
-              : "Music paused"}
-            <kbd>M</kbd>
-          </button>
+          <RadioHUD open={openRadio} />
         </div>
         <div className="instruments">
           {game.cannon && (
@@ -412,7 +395,20 @@ export function Interface() {
       window.removeEventListener("keydown", resume);
     };
   }, [needsAudio]);
-  const toggle = (next: typeof panel) => setPanel(panel === next ? null : next);
+  const toggle = (next: typeof panel) => {
+    if (
+      next === "music" &&
+      panel !== "music" &&
+      game.music &&
+      !game.youtubeSource
+    ) {
+      void audio
+        .start()
+        .then(() => setNeedsAudio(audio.needsGesture))
+        .catch(() => setAudioError("Audio unavailable."));
+    }
+    setPanel(panel === next ? null : next);
+  };
   useEffect(() => {
     if (!panel) return;
     const dismiss = (event: KeyboardEvent) => {
@@ -624,7 +620,9 @@ export function Interface() {
             Space Fire pulse　 F Rev
             <br /> C Camera　 R Reset
             <br />9 Upshift　 0 Downshift (Manual)
-            <br />M Music　 N Next station　 Esc Pause
+            <br />M Play / pause　 N Next　 Shift + N Previous
+            <br />
+            Esc Pause
           </p>
           <p>Alt + Enter toggles fullscreen.</p>
           <p>
@@ -635,8 +633,8 @@ export function Interface() {
           <p>
             Steer with the left stick. RT accelerates, LT brakes, A boosts, X
             fires, B revs and Y changes view. Bumpers shift, R3 resets and Start
-            pauses or resumes. D-pad left and right change stations, down
-            toggles music.
+            pauses or resumes. D-pad left and right skip tracks or stations,
+            down toggles music.
           </p>
           <p>
             Line up with a glowing ring and hold Space, click the road or tap
@@ -727,7 +725,7 @@ export function Interface() {
           </section>
         </div>
       )}
-      {!ready && <Instruments />}
+      {!ready && <Instruments openRadio={() => toggle("music")} />}
       {game.message && !settings && (
         <div className="toast" role="status">
           {game.message}

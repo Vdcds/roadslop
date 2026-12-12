@@ -1,4 +1,5 @@
 import { pulseRun } from "../game/pulses";
+import { createFM } from "./fm";
 import { createRadio } from "./radio";
 import { analog, input } from "../controls/state";
 import {
@@ -109,8 +110,82 @@ class Soundscape {
     });
     this.musicGain = context.createGain();
     this.musicGain.gain.value = 0;
-    this.musicGain.connect(compressor);
-    this.stopRadio = createRadio(context, this.musicGain, buffer);
+    const fm = createFM(context, compressor, buffer);
+    this.musicGain.connect(fm.input);
+    const stopSynth = createRadio(context, this.musicGain, buffer);
+    const player = new Audio();
+    const media = context.createMediaElementSource(player);
+    const fileGain = context.createGain();
+    media.connect(fileGain).connect(fm.input);
+    let url = "";
+    const fail = () =>
+      useGame.setState({ music: false, radioStatus: "Cannot play this file" });
+    player.onerror = () => {
+      if (url) fail();
+    };
+    player.onended = () => {
+      const { files, localTrack } = useGame.getState();
+      if (!localTrack || !files.length) return;
+      const next = files[(files.indexOf(localTrack) + 1) % files.length];
+      if (next === localTrack) {
+        player.currentTime = 0;
+        void player.play().catch(fail);
+        return;
+      }
+      useGame.setState({
+        localTrack: next,
+        trackTitle: next.name.replace(/\.[^.]+$/, ""),
+      });
+    };
+    let current: File | null = null;
+    const syncFile = () => {
+      const state = useGame.getState();
+      if (current !== state.localTrack) {
+        player.pause();
+        if (url) URL.revokeObjectURL(url);
+        current = state.localTrack;
+        url = current ? URL.createObjectURL(current) : "";
+        if (current) player.src = url;
+        else {
+          player.removeAttribute("src");
+          player.load();
+        }
+      }
+      fileGain.gain.setTargetAtTime(
+        state.musicVolume * 0.66,
+        context.currentTime,
+        0.02,
+      );
+      if (current && state.music && state.phase !== "paused") {
+        if (player.paused) {
+          const requested = url;
+          void player.play().catch((e) => {
+            if (requested === url && e.name !== "AbortError") fail();
+          });
+        }
+      } else player.pause();
+    };
+    const unsubscribeFile = useGame.subscribe((state, previous) => {
+      if (
+        state.localTrack !== previous.localTrack ||
+        state.music !== previous.music ||
+        state.phase !== previous.phase ||
+        state.musicVolume !== previous.musicVolume
+      )
+        syncFile();
+    });
+    syncFile();
+    this.stopRadio = () => {
+      unsubscribeFile();
+      player.pause();
+      player.onerror = null;
+      player.onended = null;
+      if (url) URL.revokeObjectURL(url);
+      media.disconnect();
+      fileGain.disconnect();
+      stopSynth();
+      fm.dispose();
+    };
     this.passing = context.createGain();
     this.passing.gain.value = 0;
     this.passingPan = context.createStereoPanner();
@@ -283,11 +358,14 @@ class Soundscape {
       0.4,
     );
     this.musicGain?.gain.setTargetAtTime(
-      playing && settings.music && !settings.youtubeSource
+      settings.phase !== "paused" &&
+        settings.music &&
+        !settings.youtubeSource &&
+        !settings.localTrack
         ? settings.musicVolume * 0.76
         : 0,
       time,
-      0.5,
+      0.065,
     );
   }
   dispose() {
